@@ -1,0 +1,72 @@
+# Tethx
+
+**One asset. One active claim.**
+
+Tethx coordinates collateral commitments on Solana. The Anchor program and functional Next.js app target **devnet**. The app reads live receipt accounts, exposes on-chain authorized actions, and includes a public verifier and recorded demonstration.
+
+Tethx prevents conflicting pledges against the same registered canonical receipt identity **within participating systems**. It does not establish physical asset existence, legal ownership, legal collateral priority, or pledges outside Tethx. No institution integration is claimed.
+
+## Status
+
+- Program ID: [`Et8A2rE8tzHEnVswrfzuXCA8X3C49U3uPC9ygnmNZH9T`](https://explorer.solana.com/address/Et8A2rE8tzHEnVswrfzuXCA8X3C49U3uPC9ygnmNZH9T?cluster=devnet)
+- [Finalized deployment transaction](https://explorer.solana.com/tx/382Bx7ChZrJjcQeSqP5zYiUTheTwF2pxS31pZEAo7ZDfAesowEmtoY1njSAJxmHzHCprVT6s4E6iq16nNA6TsCEx?cluster=devnet)
+- Upgrade authority: `Dp9Q3C98gUcYG46T4Ni8bcSoPXzeJYdyeb436pggobZP`
+- Native source SHA-256: `105c28cad0d2b0ac04fa03d3cea953ab3245927e3d8beb89e70a4647f61eaddd`
+- Deployed binary SHA-256: `369c2d8706c1223dd7bc1306678f9f27580442165d8d470cbd3552dc30bf6f45`
+- A devnet program dump matched the local binary byte for byte.
+- Program source: `anchor/programs/tethx/src/lib.rs`
+- Tests: `anchor/programs/tethx/src/tests.rs`
+- Rust toolchain requested by template: 1.96
+- Anchor dependency: 1.1.2; LiteSVM: 0.16.0; Solana SDK: 4.0.1
+- Installed frontend packages: Next.js 16.4.3, React 19.2.3, Solana Kit 6.10.0
+- Verified in native WSL: `anchor build` succeeded; LiteSVM `cargo test --locked` passed 7 tests (six protocol tests plus Anchor's ID test)
+- [Synthetic devnet demonstration evidence](artifacts/devnet-demo-1795811045078.json): registration, pledge, rejected conflicts, release and redemption
+
+## Application
+
+Run `npm install` and `npm run dev`, then open `/dashboard`. Routes: `/dashboard`, `/assets`, `/assets/new`, `/assets/[id]`, `/commitments`, `/verify`, `/activity`, `/demo`, `/docs`. Public reads and verification need no wallet. `NEXT_PUBLIC_SOLANA_RPC_URL` may point to another **devnet** RPC endpoint; do not point it to mainnet.
+
+Registration requires an on-chain authorized issuer. Pledge requires the receipt owner and authorized lender to sign one short-lived transaction. Release requires the active lender and matching sequence. Redemption requires the original issuer while the receipt is available. The UI checks roles and state for guidance; the Rust program enforces them. No seed phrase, private key, or administrator signing endpoint is present in the browser app.
+
+The receipt hash is `SHA256("tethx:receipt:v1:" + trimmedIdentifier)`. The form commits a metadata hash and does not store plaintext fields on chain. Keep the original identifier and metadata to reproduce the hash. The Phase 2 demo hashed `{synthetic:true,receiptIdentifier,category:"warehouse-receipt"}`. The Phase 3 form appends commodity, quantity, unit, custodian and description in that order. This prototype metadata schema needs a versioned off-chain registry before institution integration.
+
+The demo replays genuine devnet signatures, including failed negative tests, and can read the final receipt's current state. A new live case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
+
+The app specifies Satoshi headings and General Sans body/interface text. Licensed font files were not supplied, so a browser sans-serif fallback renders until the assets are added.
+
+## Build and test
+
+Install Rust, the Solana CLI and Anchor CLI compatible with the pinned dependencies. On this machine they are in Ubuntu WSL, so start that shell from PowerShell:
+
+```powershell
+wsl -d Ubuntu
+```
+
+Then run in WSL from the repository root (currently `/mnt/c/Users/vanessa/Downloads/tethx`):
+
+```bash
+export NO_DNA=1
+cd anchor
+anchor keys list
+anchor build
+cargo test --locked
+```
+
+The tests load `anchor/target/deploy/tethx.so`; build must run first. The program keypair lives at `anchor/target/deploy/tethx-keypair.json` and is excluded from Git. Back it up securely before cleaning build output. Never commit or share it.
+
+On this machine, compiling LiteSVM under `/mnt/c` stalled in filesystem I/O. The passing run used a copy on WSL's native filesystem. From the repository root in WSL, the repeatable test commands are:
+
+```bash
+mkdir -p ~/tethx-phase1/anchor/programs ~/tethx-phase1/anchor/target/deploy
+cp anchor/Cargo.toml anchor/Cargo.lock anchor/rust-toolchain.toml ~/tethx-phase1/anchor/
+cp -r anchor/programs/. ~/tethx-phase1/anchor/programs/
+cp anchor/target/deploy/tethx.so ~/tethx-phase1/anchor/target/deploy/
+cd ~/tethx-phase1/anchor
+cargo test --locked
+```
+
+See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [devnet deployment](docs/devnet-deployment.md), and [demo guide](docs/demo-guide.md).
+
+## Remaining phases
+
+Metadata indexing, security review, the immersive marketing website, and hackathon submission remain later phases. All supplied design references, including the typography posters, screenshots and videos, remain inputs to the website phase. This is a **devnet prototype, not an audited financial protocol**.

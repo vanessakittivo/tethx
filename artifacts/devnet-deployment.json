@@ -1,0 +1,14 @@
+{
+  "cluster": "devnet",
+  "programId": "Et8A2rE8tzHEnVswrfzuXCA8X3C49U3uPC9ygnmNZH9T",
+  "deploymentSignature": "382Bx7ChZrJjcQeSqP5zYiUTheTwF2pxS31pZEAo7ZDfAesowEmtoY1njSAJxmHzHCprVT6s4E6iq16nNA6TsCEx",
+  "programdataAddress": "9jr99V6GbDb1MCpuaW88hjXF6kZkyk7aZAmc8pV3FSZA",
+  "upgradeAuthority": "Dp9Q3C98gUcYG46T4Ni8bcSoPXzeJYdyeb436pggobZP",
+  "lastDeploySlot": 526986058,
+  "binaryBytes": 226504,
+  "sourceSha256": "105c28cad0d2b0ac04fa03d3cea953ab3245927e3d8beb89e70a4647f61eaddd",
+  "binarySha256": "369c2d8706c1223dd7bc1306678f9f27580442165d8d470cbd3552dc30bf6f45",
+  "onChainBinaryMatchedLocal": true,
+  "executableVerified": true,
+  "signatureFinalized": true
+}

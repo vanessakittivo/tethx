@@ -1,0 +1,9 @@
+# Threat model and limits
+
+The program defends against duplicate registration within an issuer namespace, an unauthorized issuer or lender, an unapproved owner pledge, a second active pledge, release by a different lender, stale release references, and redemption during a pledge. Anchor signer, owner, PDA seed and account constraints guard each instruction.
+
+The administrator controls onboarding. A compromised administrator could authorize malicious new participants but cannot rewrite an existing receipt or release an active pledge through the current instructions. **The devnet program is upgradeable**, however, and the deployment wallet holds upgrade authority. Whoever controls that key can replace the program and change these rules. That is a material trust assumption until an audited, immutable deployment or governance process exists. A compromised issuer can register false receipts or redeem its own available receipts. A compromised owner and lender together can pledge an asset they control. Operational key management and participant vetting remain necessary.
+
+Receipt identity is issuer scoped. Two issuers can register the same physical asset under different hashes or namespaces. Tethx cannot verify physical existence, legal ownership, legal priority, or external pledges. There is no recovery or authority rotation instruction yet. The code has not been independently audited. This is a devnet prototype, not an audited financial protocol.
+
+The Phase 2 LiteSVM suite passed 7 tests (six protocol tests plus Anchor's ID test). The synthetic devnet workflow exercised registration, pledge, conflicting pledge rejection, redemption blocking, unauthorized release rejection, valid release and terminal redemption. These results do not replace independent audit, property testing, fuzzing, or validation of off-chain receipt identity and custodian processes.
