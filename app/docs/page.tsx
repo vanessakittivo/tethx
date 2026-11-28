@@ -4,7 +4,7 @@ import { explorer, PROGRAM_ID } from "../lib/protocol";
 
 const sample = `const receiptPda = "CLmhxKpTEKho4gAN3GqCcyYgk33EsZxL3vw8ytKhL4S8";
 const response = await fetch(
-  \`https://YOUR_TETHX_HOST/api/v1/assets/\${receiptPda}/verify\`,
+  \`https://tethx01.vercel.app/api/v1/assets/\${receiptPda}/verify\`,
   { cache: "no-store" }
 );
 if (!response.ok) throw new Error(\`Verification failed: \${response.status}\`);

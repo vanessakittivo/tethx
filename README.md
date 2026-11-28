@@ -31,6 +31,8 @@ Run `npm install` and `npm run dev`, then open `/dashboard`. Routes: `/dashboard
 
 The `/` route is the separate marketing homepage. It uses the approved copper and champagne sculpture, Satoshi and General Sans, scroll-linked motion, and reduced-motion support. The sculpture is a single image with shallow motion, not a reconstructed 3D model; the glass layers approximate refraction rather than physically simulating it. See [design system](docs/design-system.md).
 
+The real-world asset carousel has six separate optimized photographs and pauses for hover, keyboard focus, touch, reduced motion, or its pause control. Its warehouse receipt panel describes the current prototype; the other five panels are clearly future opportunities. The warehouse photo depicts a plausible storage scene and is illustrative, not proof of a real warehouse or receipt.
+
 Registration requires an on-chain authorized issuer. Pledge requires the receipt owner and authorized lender to sign one short-lived transaction. Release requires the active lender and matching sequence. Redemption requires the original issuer while the receipt is available. The UI checks roles and state for guidance; the Rust program enforces them. No seed phrase, private key, or administrator signing endpoint is present in the browser app.
 
 The receipt hash is `SHA256("tethx:receipt:v1:" + trimmedIdentifier)`. The form commits a metadata hash and does not store plaintext fields on chain. Keep the original identifier and metadata to reproduce the hash. The Phase 2 demo hashed `{synthetic:true,receiptIdentifier,category:"warehouse-receipt"}`. The Phase 3 form appends commodity, quantity, unit, custodian and description in that order. Phase 4 stores the exact JSON preimage only when it matches the on-chain commitment; JSON key order is preserved.
@@ -43,7 +45,7 @@ The local migration is in `supabase/migrations/`. It creates asset metadata, rec
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for optional public reads. Configure `SUPABASE_SECRET_KEY` **only on the server** for metadata ingestion and `npm run sync:index`. The indexer requires a running local Tethx server (`TETHX_APP_URL`, default `http://127.0.0.1:3000`) and reads at most 100 live receipts per run; it refuses to silently truncate. Do not put the secret key under `NEXT_PUBLIC_` or commit it. See [Phase 4 integration notes](docs/phase4-data-api.md).
 
-The demo replays genuine devnet signatures, including failed negative tests, and can read the final receipt's current state. A new live case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
+The six-stage protocol demo plays back genuine historical devnet signatures from one synthetic receipt, including failed negative tests. Playback is not a new transaction. Its live verification panel performs fresh on-chain reads for either that receipt or the separate real-Phantom receipt. A new transaction case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
 
 ### Real Phantom compatibility
 
@@ -110,7 +112,7 @@ cd ~/tethx-phase1/anchor
 cargo test --locked
 ```
 
-See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [devnet deployment](docs/devnet-deployment.md), [demo guide](docs/demo-guide.md), and [wallet extension test](docs/wallet-extension-test.md).
+See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [devnet deployment](docs/devnet-deployment.md), [demo guide](docs/demo-guide.md), [hackathon history](docs/hackathon-history.md), and [wallet extension test](docs/wallet-extension-test.md).
 
 ## Remaining phases
 

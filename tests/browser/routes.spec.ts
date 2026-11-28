@@ -55,13 +55,27 @@ test("public verifier rejects accounts outside the Tethx program",async({page})=
   await page.getByRole("button",{name:/Verify identity/}).click();
   await expect(page.getByText(/Not found\. No registered Tethx receipt identity/)).toBeVisible();
 });
-test("replay is labelled and shows genuine failed and successful signatures",async({page})=>{
+test("six-stage demo plays historical transactions and verifies live state",async({page})=>{
   await page.goto("/demo");
-  await expect(page.getByText(/Replay mode: this is immutable public evidence/)).toBeVisible();
+  await expect(page.getByText(/Historical playback of synthetic receipt/)).toBeVisible();
+  await expect(page.locator(".demo-stages li")).toHaveCount(6);
   await expect(page.getByText("9WQpeDZD5k9euLBiT9kSXTGNJZKYCTFtW8Kige3ZYS5LbTbXByA6VbYHcEaSjL8WWh6Jj6kEmYJBXJCqET4Nymu")).toBeVisible();
-  await page.getByRole("button",{name:/Lender B attempts the conflicting pledge/}).click();
-  await expect(page.getByText(/Deliberate negative test/)).toBeVisible();
+  await page.getByRole("button",{name:/Reject conflicting lender pledge/}).click();
+  await expect(page.getByText(/on-chain program rejected the attempt/)).toBeVisible();
   await expect(page.getByText("XxGXLvrh2mChs3sUX6opNrppkw9emYr7TVuiv2A4XYWEHhJkqn8jqypfK5XgBEHwRJNYMontYJ95Ejip1zVxnvx")).toBeVisible();
+  await expect(page.getByRole("link",{name:/Inspect this transaction/})).toHaveAttribute("href",/XxGXLvrh2mChs3sUX6opNrppkw9emYr7TVuiv2A4XYWEHhJkqn8jqypfK5XgBEHwRJNYMontYJ95Ejip1zVxnvx/);
+  await page.screenshot({path:"artifacts/screenshots/desktop-demo-rejection.png",fullPage:true});
+  await page.getByRole("button",{name:/Restart/}).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow","1");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow","2",{timeout:8000});
+  await page.getByRole("button",{name:/Pause/}).click();
+  await page.getByRole("tab",{name:"Verify live state"}).click();
+  await page.getByRole("button",{name:/Verify live state/}).click();
+  await expect(page.locator(".demo-live-result")).toContainText("Redeemed");
+  await expect(page.locator(".demo-live-result")).toContainText("4sPnhTXoj6zYUrFCvBoBjZvj9L8RrjjHH6iVrfvV5Bvv");
+  await expect(page.locator(".demo-live-result")).toContainText("None");
+  await expect(page.locator(".demo-live-result")).toContainText("Verified at");
+  await page.screenshot({path:"artifacts/screenshots/desktop-demo-live.png",fullPage:true});
 });
 test("loading and RPC error states are explicit",async({page})=>{
   await page.route("https://api.devnet.solana.com/**",async route=>{
