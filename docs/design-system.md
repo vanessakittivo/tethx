@@ -50,3 +50,9 @@ Use Satoshi for primary headings and General Sans for body and interface text. P
 Avoid a generic SaaS hero and repeating feature-card grid, blue fintech styling, burst lines, generic crypto coins, unnecessary shields, meaningless rotating objects, fabricated statistics, excessive glassmorphism and stock agriculture as the primary identity. The result should feel like an art-directed interactive product film whose motion explains the protocol.
 
 Implement this homepage in **Phase 5**, after Phase 3 core functionality and Phase 4 data integration have been reported and verified. Do not reinterpret the current dashboard as a marketing layout.
+
+## Liquid glass refinement — current implementation
+
+The hero preserves the approved isolated copper and champagne sculpture and adds two curved translucent CSS layers with soft highlights, restrained backdrop blur and pointer parallax. GSAP choreographs entrance, scroll movement, lifecycle state labels, the product screenshot reveal and the closing composition. The asset gallery uses six coordinated editorial illustrations and native horizontal scrolling, including keyboard and touch access. The actual app dashboard screenshot appears in the product section. Reduced-motion visitors see static content and can use every link.
+
+The source sculpture is a single image. Its shallow tilt and float are image-based motion, **not** a reconstructed 3D model or a true 360-degree rotation. The CSS glass layers are a visual approximation, **not** physically simulated optical refraction. The lifecycle shares a sticky sculpture and changes conceptual state labels as visitors scroll; it does not physically separate and reconnect individual ribbons. A faithful 3D reconstruction or pre-rendered animation remains a future improvement, and these effects must not be described as already shipped.
