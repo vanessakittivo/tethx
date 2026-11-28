@@ -2,7 +2,7 @@
 
 **One asset. One active claim.**
 
-Tethx coordinates collateral commitments on Solana. The Anchor program and functional Next.js app target **devnet**. The app reads live receipt accounts, exposes on-chain authorized actions, and includes a public verifier and recorded demonstration.
+Tethx is an open collateral coordination protocol built on Solana. It enables participating financial institutions to verify asset commitments, prevent conflicting pledges and enforce collateral release conditions through programmable on-chain rules. The Anchor program and Next.js app target **devnet**. The public website is at `/`; the functional app begins at `/dashboard`.
 
 Tethx prevents conflicting pledges against the same registered canonical receipt identity **within participating systems**. It does not establish physical asset existence, legal ownership, legal collateral priority, or pledges outside Tethx. No institution integration is claimed.
 
@@ -27,7 +27,7 @@ Tethx prevents conflicting pledges against the same registered canonical receipt
 
 Run `npm install` and `npm run dev`, then open `/dashboard`. Routes: `/dashboard`, `/assets`, `/assets/new`, `/assets/[id]`, `/commitments`, `/verify`, `/activity`, `/demo`, `/docs`. Public reads and verification need no wallet. `NEXT_PUBLIC_SOLANA_RPC_URL` may point to another **devnet** RPC endpoint; do not point it to mainnet.
 
-The `/` route temporarily redirects to `/dashboard`. It is reserved for the Phase 5 immersive marketing experience; the functional dashboard is not its design blueprint. See [design system](docs/design-system.md).
+The `/` route is the separate marketing homepage. It uses the approved copper and champagne sculpture, Satoshi and General Sans, scroll-linked motion, and reduced-motion support. The sculpture is a single image with shallow motion, not a reconstructed 3D model; the glass layers approximate refraction rather than physically simulating it. See [design system](docs/design-system.md).
 
 Registration requires an on-chain authorized issuer. Pledge requires the receipt owner and authorized lender to sign one short-lived transaction. Release requires the active lender and matching sequence. Redemption requires the original issuer while the receipt is available. The UI checks roles and state for guidance; the Rust program enforces them. No seed phrase, private key, or administrator signing endpoint is present in the browser app.
 
@@ -43,11 +43,39 @@ Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for op
 
 The demo replays genuine devnet signatures, including failed negative tests, and can read the final receipt's current state. A new live case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
 
+### Real Phantom compatibility
+
+One Phantom extension completed the full lifecycle on the **same** devnet receipt: issuer registration, owner and lender signatures on one pledge transaction, authorized lender release, and issuer redemption. The issuer and lender switched accounts without refreshing between pledge signatures. All four transactions were independently verified as finalized. The receipt is now terminal **Redeemed**, with no active lender and commitment sequence 1. See [the complete transaction evidence](artifacts/manual-phantom-pledge.md). No wallet recovery phrase or private key was sent to the app.
+
 The app self-hosts the user-supplied Satoshi and General Sans variable WOFF2 files through `next/font/local`. Their ITF Free Font License copies are in `docs/licenses/`. The fonts are loaded from the app itself, with no external font request.
 
 ### Browser tests
 
-Run `npm run build` then `npm run test:browser`. Playwright uses installed Chrome and starts the app on `127.0.0.1:3001`; it checks all nine routes, public verification, replay, RPC failure, wallet connection and simulated co-sign edge cases. Desktop and mobile screenshots are saved in `artifacts/screenshots/`. The live test is opt-in because it spends devnet SOL and needs the local deployment authority to authorize disposable test roles. Run `node scripts/devnet-demo.mjs --browser-fixture` under WSL, then `npm run test:browser:live` on Windows. The fixture stores only **synthetic** test seeds in `/tmp/tethx-browser-fixture.json`; remove that file after the test. The browser never receives the private seeds: Playwright's Node process signs for its isolated test wallets. This is a test harness, not a production wallet extension.
+Run `npm run build` then `npm run test:browser`. Playwright uses installed Chrome and starts the app on `127.0.0.1:3001`; it checks all nine app routes, homepage desktop/mobile layouts, scroll reversal, public verification, replay, RPC failure, wallet connection and simulated co-sign edge cases. Desktop and mobile screenshots are saved in `artifacts/screenshots/`. The automated live test is opt-in because it spends devnet SOL and needs the local deployment authority to authorize disposable test roles. Run `node scripts/devnet-demo.mjs --browser-fixture` under WSL, then `npm run test:browser:live` on Windows. The fixture stores only **synthetic** test seeds in `/tmp/tethx-browser-fixture.json`; remove that file after the test. The browser never receives the private seeds: Playwright's Node process signs for its isolated test wallets. This is a test harness, not a production wallet extension. The separate real Phantom test above verifies extension compatibility.
+
+### Local installation
+
+Use Node.js 20 or newer and an installed Chrome browser:
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:3000/` for the website or `http://localhost:3000/dashboard` for the app. Edit `.env.local` with your devnet RPC and optional Supabase project settings. Never add a private key to a `NEXT_PUBLIC_` variable. To run the frontend checks:
+
+```powershell
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run test:browser
+npm audit --omit=dev
+```
+
+### Public deployment
+
+Set `NEXT_PUBLIC_SOLANA_RPC_URL` to a Solana **devnet** HTTPS RPC URL and `NEXT_PUBLIC_SITE_URL` to the final HTTPS site origin. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for public metadata/index reads. `SUPABASE_SECRET_KEY` is server-only and enables metadata ingestion; the indexer runs separately and is not a public signing endpoint. Never deploy a wallet keypair, administrator key, deployment authority, or seed phrase. The public verifier and developer API perform fresh on-chain reads without login. Transaction actions require the user's connected wallet and on-chain authorization.
 
 ## Build and test
 
@@ -84,4 +112,4 @@ See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), 
 
 ## Remaining phases
 
-Security review, the immersive marketing website, and hackathon submission remain later phases. All supplied design references, including the typography posters, screenshots and videos, remain inputs to the website phase. This is a **devnet prototype, not an audited financial protocol**.
+The website and functional app are implemented, with the visual limitations above. Independent security review and production financial integrations remain future work. This is a **devnet prototype, not an audited financial protocol**. The current warehouse receipt workflow does not verify physical ownership, legal title or commitments outside Tethx.
