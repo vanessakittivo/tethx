@@ -10,7 +10,7 @@ export const RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.de
 export const explorer = (kind: "address" | "tx", value: string) => `https://explorer.solana.com/${kind}/${value}?cluster=devnet`;
 
 export async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
-  const response = await fetch(RPC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), cache: "no-store" });
+  const response = await fetch(RPC_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), cache: "no-store", signal: AbortSignal.timeout(12_000) });
   if (!response.ok) throw new Error(`Devnet RPC returned HTTP ${response.status}`);
   const body = await response.json();
   if (body.error) throw new Error(body.error.message || "Devnet RPC error");

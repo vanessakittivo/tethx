@@ -1,5 +1,22 @@
 # Tethx design direction
 
+## Approved identity
+
+- **Name:** Tethx, or TETHX in deliberate all-caps settings. Never Tetheex or Tethr.
+- **Tagline:** One asset. One active claim.
+- **Positioning:** open collateral coordination infrastructure on Solana for participating lenders, owners, custodians and independent verifiers. Warehouse receipts are the current prototype, not the whole product.
+- **Mission:** make collateral commitments transparent, verifiable and interoperable.
+- **Personality and voice:** precise, intelligent, trustworthy, sophisticated and transparent. Explain only implemented capabilities and state limitations plainly.
+- **Primary sculpture:** the supplied copper and champagne interlocking ribbon, isolated at `public/brand/sculpture-isolated.png`. It represents an authorized commitment. Preserve its interlocking form; do not replace it with a generic chain icon.
+- **Compact monogram and favicon:** the supplied T ribbon, isolated on genuine transparency at `public/brand/tethx-mark.png` and `app/icon.png`. Use at small sizes in app navigation and browser chrome. The transparent asset works on dark and light surfaces.
+- **Logo usage:** pair the monogram with the exact Tethx wordmark set in Satoshi Medium, around weight 500, without a decorative full stop. Maintain clear space around the mark. Never stretch, recolor into blue, or place it on a busy low-contrast field.
+- **Supporting materials:** warm copper, champagne, soft bronze, espresso brown and warm cream. Use these for physical depth and contrast rather than decorative gradients.
+- **Spacing:** use an 8 px base rhythm with 16, 24, 40, 64 and 96 px steps; increase breathing room in editorial sections and keep forms compact.
+- **Components:** functional application controls use General Sans, clear borders, visible focus states, restrained coral accents and explicit loading/error/empty states. Wallet addresses and code use a readable monospace face.
+- **Motion:** movement must explain registration, commitment, conflict rejection and release. Keep animation subtle on first load, avoid scroll hijacking, and provide a static/reduced-motion fallback.
+- **Terminology:** say collateral infrastructure, asset registry, registered assets, active commitments and public verification. Use warehouse receipt only for the current receipt-specific implementation and technical account. Never describe Tethx as a bank, lending marketplace or physical-inventory validator.
+- **Limitations:** the devnet prototype verifies Tethx program state for an issuer-scoped registered identity. It does not independently establish legal title, external liens, physical inventory, or legal priority. The program is not independently audited.
+
 All supplied images and videos are intentional references for the later website phase. This includes every typography poster, the Hematogenix, Labozen, Nestive and Cardee screenshots, and the attached animation videos. The earlier instruction to ignore three typography posters was corrected by the user. Study the strongest qualities of each reference and combine them into a distinct Tethx identity; do not directly copy a site.
 
 ## Typography and palette

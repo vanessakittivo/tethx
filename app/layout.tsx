@@ -21,12 +21,19 @@ const generalSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Tethx — Receipt commitments on Solana",
-  description: "Devnet application for synthetic warehouse receipt commitments and public verification",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: "Tethx — Collateral Infrastructure on Solana",
+  description: "Tethx is an open collateral coordination protocol built on Solana for verifying asset commitments, preventing conflicting pledges and enforcing programmable collateral release conditions.",
+  openGraph: {
+    title: "Tethx — Collateral Infrastructure on Solana",
+    description: "One asset. One active claim. Open collateral coordination infrastructure on Solana.",
+    images: ["/brand/sculpture-isolated.png"],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
   },
 };
 

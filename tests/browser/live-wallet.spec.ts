@@ -18,15 +18,16 @@ test("real devnet transaction lifecycle through browser Wallet Standard",async({
     return Array.from(getTransactionEncoder().encode({...tx,signatures:{...tx.signatures,[signer.address]:signature}}));
   });
   await page.addInitScript((info)=>{
-    const wallets=info.map(({role,address,key})=>{
-      const account={address,publicKey:new Uint8Array(key),chains:["solana:devnet"],features:["solana:signTransaction"]};
-      return {version:"1.0.0",name:`Tethx test ${role}`,icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",chains:["solana:devnet"],accounts:[account],features:{"standard:connect":{version:"1.0.0",connect:async()=>({accounts:[account]})},"standard:disconnect":{version:"1.0.0",disconnect:async()=>{}},"solana:signTransaction":{version:"1.0.0",supportedTransactionVersions:[0],signTransaction:async({transaction}:{transaction:Uint8Array})=>[{signedTransaction:new Uint8Array(await (window as typeof window & {tethxLiveSign:(role:string,bytes:number[])=>Promise<number[]>}).tethxLiveSign(role,Array.from(transaction)))}]}}};
-    });
-    window.addEventListener("wallet-standard:app-ready",(event)=>{(event as CustomEvent<{register:(...entries:unknown[])=>void}>).detail.register(...wallets)});
+    const accounts=Object.fromEntries(info.map(({role,address,key})=>[role,{address,publicKey:new Uint8Array(key),chains:["solana:devnet"],features:["solana:signTransaction"]}]));
+    let active="issuer";
+    (window as typeof window & {tethxSwitch:(role:string)=>void}).tethxSwitch=(role:string)=>{active=role};
+    const wallet={version:"1.0.0",name:"Tethx test Phantom",icon:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",chains:["solana:devnet"],get accounts(){return [accounts[active]]},features:{"standard:connect":{version:"1.0.0",connect:async()=>({accounts:[accounts[active]]})},"standard:disconnect":{version:"1.0.0",disconnect:async()=>{}},"solana:signTransaction":{version:"1.0.0",supportedTransactionVersions:[0],signTransaction:async({transaction}:{transaction:Uint8Array})=>[{signedTransaction:new Uint8Array(await (window as typeof window & {tethxLiveSign:(role:string,bytes:number[])=>Promise<number[]>}).tethxLiveSign(active,Array.from(transaction)))}]}}};
+    window.addEventListener("wallet-standard:app-ready",(event)=>{(event as CustomEvent<{register:(...entries:unknown[])=>void}>).detail.register(wallet)});
   },publicInfo);
   async function connect(role:typeof roles[number]){
+    await page.evaluate(role=>(window as typeof window & {tethxSwitch:(role:string)=>void}).tethxSwitch(role),role);
     await page.getByRole("button",{name:"Connect Wallet"}).click();
-    await page.getByRole("button",{name:`Tethx test ${role}`}).click();
+    await page.getByRole("button",{name:"Tethx test Phantom"}).click();
   }
   async function disconnect(){await page.locator(".topbar-wallet button").last().click();await page.getByRole("button",{name:"Disconnect"}).click()}
   async function verify(expected:string){
@@ -49,9 +50,11 @@ test("real devnet transaction lifecycle through browser Wallet Standard",async({
   await expect(page.getByText(/Registration submitted/)).toBeVisible({timeout:120000});await capture("register");
   await verify("Available");
   await disconnect();await page.goto(`/assets/${fixture.assetAddress}`);await connect("owner");
-  await page.getByRole("combobox").selectOption("Tethx test lenderA");await page.getByRole("button",{name:"Connect lender wallet"}).click();
-  await expect(page.getByRole("button",{name:/Authorize owner \+ lender/})).toBeVisible();
-  await page.getByRole("button",{name:/Authorize owner \+ lender/}).click();
+  await page.getByLabel("Authorized lender public address").fill(signers.lenderA.address);
+  await page.getByRole("button",{name:/Sign as owner in Phantom/}).click();
+  await expect(page.getByRole("button",{name:/Sign as lender and submit/})).toBeVisible();
+  await page.evaluate(()=>(window as typeof window & {tethxSwitch:(role:string)=>void}).tethxSwitch("lenderA"));
+  await page.getByRole("button",{name:/Sign as lender and submit/}).click();
   await expect(page.getByText(/Transaction confirmed/)).toBeVisible({timeout:120000});await capture("pledge");
   await verify("Pledged");
   await disconnect();await page.goto(`/assets/${fixture.assetAddress}`);await connect("lenderA");

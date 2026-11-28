@@ -31,7 +31,15 @@ The `/` route temporarily redirects to `/dashboard`. It is reserved for the Phas
 
 Registration requires an on-chain authorized issuer. Pledge requires the receipt owner and authorized lender to sign one short-lived transaction. Release requires the active lender and matching sequence. Redemption requires the original issuer while the receipt is available. The UI checks roles and state for guidance; the Rust program enforces them. No seed phrase, private key, or administrator signing endpoint is present in the browser app.
 
-The receipt hash is `SHA256("tethx:receipt:v1:" + trimmedIdentifier)`. The form commits a metadata hash and does not store plaintext fields on chain. Keep the original identifier and metadata to reproduce the hash. The Phase 2 demo hashed `{synthetic:true,receiptIdentifier,category:"warehouse-receipt"}`. The Phase 3 form appends commodity, quantity, unit, custodian and description in that order. This prototype metadata schema needs a versioned off-chain registry before institution integration.
+The receipt hash is `SHA256("tethx:receipt:v1:" + trimmedIdentifier)`. The form commits a metadata hash and does not store plaintext fields on chain. Keep the original identifier and metadata to reproduce the hash. The Phase 2 demo hashed `{synthetic:true,receiptIdentifier,category:"warehouse-receipt"}`. The Phase 3 form appends commodity, quantity, unit, custodian and description in that order. Phase 4 stores the exact JSON preimage only when it matches the on-chain commitment; JSON key order is preserved.
+
+### Phase 4 index and developer API
+
+The read-only developer API serves `/api/v1/protocol`, `/api/v1/assets`, `/api/v1/assets/:receiptPda` and `/api/v1/assets/:receiptPda/verify`. Every status response uses a fresh Solana devnet read. RPC failure returns 503; cached Supabase status is never substituted. See `/docs` for examples and limits.
+
+The local migration is in `supabase/migrations/`. It creates asset metadata, receipt references, indexed transactions, commitment history and synchronization checkpoints. All tables have RLS. Public roles have SELECT only on the four public index tables; checkpoint rows and all writes remain private to the server role. Metadata ingestion accepts only the exact preimage of a confirmed on-chain registration and never overwrites an existing row. Indexing failures do not undo a successful Solana transaction.
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for optional public reads. Configure `SUPABASE_SECRET_KEY` **only on the server** for metadata ingestion and `npm run sync:index`. The indexer requires a running local Tethx server (`TETHX_APP_URL`, default `http://127.0.0.1:3000`) and reads at most 100 live receipts per run; it refuses to silently truncate. Do not put the secret key under `NEXT_PUBLIC_` or commit it. See [Phase 4 integration notes](docs/phase4-data-api.md).
 
 The demo replays genuine devnet signatures, including failed negative tests, and can read the final receipt's current state. A new live case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
 
@@ -72,8 +80,8 @@ cd ~/tethx-phase1/anchor
 cargo test --locked
 ```
 
-See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [devnet deployment](docs/devnet-deployment.md), and [demo guide](docs/demo-guide.md).
+See [architecture](docs/architecture.md), [threat model](docs/threat-model.md), [devnet deployment](docs/devnet-deployment.md), [demo guide](docs/demo-guide.md), and [wallet extension test](docs/wallet-extension-test.md).
 
 ## Remaining phases
 
-Metadata indexing, security review, the immersive marketing website, and hackathon submission remain later phases. All supplied design references, including the typography posters, screenshots and videos, remain inputs to the website phase. This is a **devnet prototype, not an audited financial protocol**.
+Security review, the immersive marketing website, and hackathon submission remain later phases. All supplied design references, including the typography posters, screenshots and videos, remain inputs to the website phase. This is a **devnet prototype, not an audited financial protocol**.

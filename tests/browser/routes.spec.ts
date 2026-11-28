@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 const receipt = "45aw9VLGpKPFvKn69owb94pZf9ZK5UfyD24xftFi7WuH";
-const routes: Array<[string,string,string]> = [["/dashboard","Receipt overview","dashboard"],["/assets","Registered assets","assets"],["/assets/new","Register a receipt","register"],[`/assets/${receipt}`,"Receipt detail","detail"],["/commitments","Active pledges","commitments"],["/verify","Check a receipt","verify"],["/activity","Protocol activity","activity"],["/demo","See the invariant hold.","demo"],["/docs","How Tethx works","docs"]];
+const routes: Array<[string,string,string]> = [["/dashboard","Collateral overview","dashboard"],["/assets","Registered assets","assets"],["/assets/new","Register a receipt","register"],[`/assets/${receipt}`,"Receipt detail","detail"],["/commitments","Active pledges","commitments"],["/verify","Verify an asset commitment.","verify"],["/activity","Protocol activity","activity"],["/demo","See the invariant hold.","demo"],["/docs","Build on Tethx","docs"]];
 test.beforeAll(async()=>{await mkdir("artifacts/screenshots",{recursive:true})});
 for (const [size,viewport] of [["desktop",{width:1440,height:900}],["mobile",{width:390,height:844}]] as const) {
   test(`${size}: all nine routes render without app errors`,async({page})=>{
@@ -18,6 +18,7 @@ for (const [size,viewport] of [["desktop",{width:1440,height:900}],["mobile",{wi
       if(name==="dashboard")await expect(page.getByRole("row",{name:/45aw9/})).toBeVisible();
       if(name==="assets")await expect(page.getByRole("row",{name:/45aw9/})).toBeVisible();
       if(name==="detail")await expect(page.getByText("Redeemed",{exact:true})).toBeVisible();
+      await page.waitForLoadState("networkidle");
       await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:`artifacts/screenshots/${size}-${name}.png`,fullPage:true});
     }

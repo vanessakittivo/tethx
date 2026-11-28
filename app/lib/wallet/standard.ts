@@ -68,6 +68,9 @@ function createConnector(wallet: StandardWallet): WalletConnector {
         },
         signTransaction: hasSignTx
           ? async (transaction: Uint8Array, chain: string) => {
+              if (wallet.accounts[0]?.address !== account.address) {
+                throw new Error(`Phantom is no longer on expected signer ${account.address}. Select that account and retry.`);
+              }
               const feature = wallet.features[
                 SolanaSignTransaction
               ] as SolanaSignTransactionFeature[typeof SolanaSignTransaction];

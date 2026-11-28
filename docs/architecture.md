@@ -15,4 +15,10 @@ Direct receipt and role reads verify program ownership, account size and discrim
 
 Single-authority instructions use Wallet Standard through Solana Kit. Pledge uses two distinct Wallet Standard sessions supporting `signTransaction`. The owner is fee payer. The app compiles one versioned transaction with a recent blockhash, asks owner then lender to sign the exact message, verifies both Ed25519 signatures and unchanged message bytes, checks block height, submits it, and polls confirmation. A wallet that removes or modifies the first signature is rejected.
 
-The registration form hashes descriptive metadata client-side. The chain does not retain plaintext fields. Future Supabase work may index off-chain descriptions and proofs keyed by PDA and hash, while treating the chain as authoritative for status. The metadata schema needs versioning and third-party validation.
+The registration form hashes descriptive metadata client-side. The chain does not retain plaintext fields.
+
+## Phase 4 data path
+
+The browser submits the exact metadata JSON string after a confirmed registration. A server route verifies the receipt PDA, program ownership, on-chain metadata hash and registration transaction before making an insert-only write with a server-only Supabase key. JSON key order is retained because reserializing from `jsonb` would change the existing commitment hash. Reads recalculate SHA-256 on the stored UTF-8 string and compare it with the live receipt. A mismatch suppresses the description and displays an integrity warning.
+
+The public developer API obtains receipt state from fresh Solana RPC account data, checks owner, discriminator, size and PDA derivation, and responds with `Cache-Control: no-store`. Supabase only adds description and indexed transaction labels. The sync script indexes current receipt references and bounded transaction history, writing `last_synced_at` timestamps. It never asserts that a cached status is current chain state. The metadata schema still needs explicit versioning and third-party physical and legal validation before institution integration.
