@@ -4,6 +4,8 @@
 
 Tethx is an open collateral coordination protocol built on Solana. It enables participating financial institutions to verify asset commitments, prevent conflicting pledges and enforce collateral release conditions through programmable on-chain rules. The Anchor program and Next.js app target **devnet**. The public website is at `/`; the functional app begins at `/dashboard`.
 
+**Live website:** [tethx01.vercel.app](https://tethx01.vercel.app/)
+
 Tethx prevents conflicting pledges against the same registered canonical receipt identity **within participating systems**. It does not establish physical asset existence, legal ownership, legal collateral priority, or pledges outside Tethx. No institution integration is claimed.
 
 ## Status
