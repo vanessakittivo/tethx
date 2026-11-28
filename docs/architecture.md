@@ -11,6 +11,7 @@ No documents or sensitive financial data belong on-chain. Category codes and met
 ## Phase 3 application
 
 The UI reads `getProgramAccounts` for dashboard/registry, `getAccountInfo` for receipts and role PDAs, and `getSignaturesForAddress` for activity. Public verification derives the asset PDA or accepts its address. All reads use devnet. RPC failures are explicit; replay evidence is never presented as live account data.
+Direct receipt and role reads verify program ownership, account size and discriminator before decoding. A lookalike account owned by another program cannot be displayed as a valid Tethx receipt.
 
 Single-authority instructions use Wallet Standard through Solana Kit. Pledge uses two distinct Wallet Standard sessions supporting `signTransaction`. The owner is fee payer. The app compiles one versioned transaction with a recent blockhash, asks owner then lender to sign the exact message, verifies both Ed25519 signatures and unchanged message bytes, checks block height, submits it, and polls confirmation. A wallet that removes or modifies the first signature is rejected.
 

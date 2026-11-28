@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results/
+/artifacts/browser-results.json
+/artifacts/latest-devnet-demo.json
 
 # next.js
 /.next/

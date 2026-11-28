@@ -1,11 +1,13 @@
 /**
  * Tethx devnet demonstration. Uses the configured local fee-payer keypair,
- * creates ephemeral role signers, and writes public evidence only.
+ * creates ephemeral role signers, and writes public evidence only in the normal mode.
+ * --browser-fixture is an explicit local test mode: it writes disposable synthetic
+ * signer seeds to a restricted WSL /tmp file, never the admin signer.
  *
  * Run after deployment: node scripts/devnet-demo.mjs
  * Read-only check:     node scripts/devnet-demo.mjs --check
  */
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -14,6 +16,7 @@ import {
   address,
   appendTransactionMessageInstruction,
   createKeyPairSignerFromBytes,
+  createKeyPairSignerFromPrivateKeyBytes,
   createSolanaRpc,
   createTransactionMessage,
   generateKeyPairSigner,
@@ -31,6 +34,7 @@ const RPC_URL = "https://api.devnet.solana.com";
 const PROGRAM_ID = address("Et8A2rE8tzHEnVswrfzuXCA8X3C49U3uPC9ygnmNZH9T");
 const SYSTEM_ID = address("11111111111111111111111111111111");
 const rpc = createSolanaRpc(RPC_URL);
+const browserFixtureMode = process.argv.includes("--browser-fixture");
 const encodeAddress = getAddressEncoder();
 const decodeBase58 = getBase58Decoder();
 const textEncoder = new TextEncoder();
@@ -159,7 +163,7 @@ async function submit(label, feePayer, programInstruction, expectFailure = false
   }
   evidence.transactions.push(item);
   await mkdir("artifacts", { recursive: true });
-  await writeFile("artifacts/latest-devnet-demo.json", json(evidence) + "\n");
+  if (!browserFixtureMode) await writeFile("artifacts/latest-devnet-demo.json", json(evidence) + "\n");
   return item;
 }
 
@@ -219,10 +223,10 @@ const walletPath = process.env.TETHX_WALLET_KEYPAIR ?? path.join(homedir(), ".co
 const walletBytes = JSON.parse(await readFile(walletPath, "utf8"));
 if (!Array.isArray(walletBytes) || walletBytes.length !== 64) throw new Error("Invalid fee-payer keypair file");
 const admin = await createKeyPairSignerFromBytes(Uint8Array.from(walletBytes));
-const issuer = await generateKeyPairSigner();
-const owner = await generateKeyPairSigner();
-const lenderA = await generateKeyPairSigner();
-const lenderB = await generateKeyPairSigner();
+const testSeeds = browserFixtureMode ? [randomBytes(32), randomBytes(32), randomBytes(32), randomBytes(32)] : null;
+const [issuer, owner, lenderA, lenderB] = testSeeds
+  ? await Promise.all(testSeeds.map((seed) => createKeyPairSignerFromPrivateKeyBytes(seed)))
+  : await Promise.all([generateKeyPairSigner(), generateKeyPairSigner(), generateKeyPairSigner(), generateKeyPairSigner()]);
 evidence.identities = {
   admin: admin.address,
   issuer: issuer.address,
@@ -279,6 +283,25 @@ await submit("fund_synthetic_issuer", admin, {
   ],
   data: Buffer.concat([Buffer.from([2, 0, 0, 0]), u64(10_000_000n)]),
 });
+if (browserFixtureMode) {
+  for (const [name, signer] of [["owner", owner], ["lenderA", lenderA], ["lenderB", lenderB]]) {
+    await submit(`fund_synthetic_${name}`, admin, {
+      programAddress: SYSTEM_ID,
+      accounts: [meta(admin.address, AccountRole.WRITABLE_SIGNER, admin), meta(signer.address, AccountRole.WRITABLE)],
+      data: Buffer.concat([Buffer.from([2, 0, 0, 0]), u64(10_000_000n)]),
+    });
+  }
+  const privateFixture = {
+    receiptIdentifier,
+    assetAddress: asset,
+    seeds: Object.fromEntries(["issuer", "owner", "lenderA", "lenderB"].map((name, i) => [name, testSeeds[i].toString("base64")])),
+    identities: evidence.identities,
+  };
+  const fixturePath = "/tmp/tethx-browser-fixture.json";
+  await writeFile(fixturePath, json(privateFixture), { mode: 0o600 });
+  console.log(`Browser fixture prepared at ${fixturePath}; private synthetic seeds were not printed.`);
+  process.exit(0);
+}
 await submit("register_synthetic_asset", admin, instruction("register_asset", [
   meta(issuer.address, AccountRole.WRITABLE_SIGNER, issuer),
   meta(issuerRecord, AccountRole.READONLY),

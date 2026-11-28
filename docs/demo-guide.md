@@ -44,4 +44,12 @@ node scripts/devnet-demo.mjs --check
 node scripts/devnet-demo.mjs
 ```
 
-On reruns, the existing protocol config is verified and reused; fresh role identities and a new uniquely named synthetic receipt are generated. The script requires a funded local devnet fee-payer keypair at `~/.config/solana/id.json` or the optional `TETHX_WALLET_KEYPAIR` path. It never writes private keys. Public results are saved under `artifacts/`.
+On normal reruns, the existing protocol config is verified and reused; fresh role identities and a new uniquely named synthetic receipt are generated. The script requires a funded local devnet fee-payer keypair at `~/.config/solana/id.json` or the optional `TETHX_WALLET_KEYPAIR` path. Normal mode never writes private keys. Public results are saved under `artifacts/`. The explicit `--browser-fixture` test mode writes disposable synthetic seeds only to a restricted WSL temporary file; remove it after browser testing.
+
+## Phase 3 app and browser evidence
+
+`/demo` starts in **Recorded replay** mode. It reads the genuine Phase 2 evidence above and labels every failed attempt as a deliberate negative test. No replay action is presented as a fresh transaction. **Current devnet state** performs a new read of that receipt PDA. The replay remains available if RPC fails.
+
+The fresh CLI run in [`artifacts/devnet-demo-1795814962216.json`](../artifacts/devnet-demo-1795814962216.json) repeated all positive and negative transitions with a unique synthetic receipt. Separately, the Playwright live browser test used isolated test Wallet Standard connectors to submit real registration, owner/lender co-signed pledge, release and redemption transactions. Its public transaction signatures are in [`artifacts/browser-live-transactions.json`](../artifacts/browser-live-transactions.json). The browser verified Available → Pledged → Available → Redeemed after those actions. Private synthetic signer seeds stayed in the Playwright Node process and a restricted WSL temporary file, which was deleted after the run. The administrator key never entered the browser.
+
+The standard browser suite also tests two-signature preservation, missing signature, expired blockhash and declined wallet authorization with mocked RPC. These mocked cases establish browser workflow behavior, not new on-chain transactions. The CLI demonstration provides on-chain rejection evidence for conflicting pledge, premature redemption and unauthorized release.

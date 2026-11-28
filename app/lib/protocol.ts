@@ -1,7 +1,7 @@
 import { address, type Address, type ReadonlyUint8Array } from "@solana/kit";
-import { getAssetReceiptDecoder, type AssetReceipt } from "../generated/tethx/accounts/assetReceipt";
-import { getRoleRecordDecoder } from "../generated/tethx/accounts/roleRecord";
-import { getProtocolConfigDecoder } from "../generated/tethx/accounts/protocolConfig";
+import { getAssetReceiptDecoder, getAssetReceiptDiscriminatorBytes, type AssetReceipt } from "../generated/tethx/accounts/assetReceipt";
+import { getRoleRecordDecoder, getRoleRecordDiscriminatorBytes } from "../generated/tethx/accounts/roleRecord";
+import { getProtocolConfigDecoder, getProtocolConfigDiscriminatorBytes } from "../generated/tethx/accounts/protocolConfig";
 import { findAssetPda, findConfigPda, findIssuerRecordPda, findLenderRecordPda } from "../generated/tethx/pdas";
 import { TETHX_PROGRAM_ADDRESS } from "../generated/tethx/programs";
 
@@ -33,25 +33,30 @@ export async function receiptPda(issuer: string, identifier: string) {
   return (await findAssetPda({ issuer: address(issuer), receiptHash: await receiptHash(identifier) }))[0];
 }
 
-type RpcAccount = { data: [string, string] };
+type RpcAccount = { data: [string, string]; owner: string };
+function hasDiscriminator(account: RpcAccount, expected: ReadonlyUint8Array, size: number) {
+  if (account.owner !== PROGRAM_ID || account.data?.[1] !== "base64") return false;
+  const raw=bytes(account.data[0]);
+  return raw.length===size && expected.every((value,index)=>raw[index]===value);
+}
 export type Receipt = { address: Address; data: AssetReceipt };
 export async function getReceipt(key: string): Promise<Receipt | null> {
   const result = await rpc<{ value: RpcAccount | null }>("getAccountInfo", [key, { encoding: "base64", commitment: "confirmed" }]);
-  if (!result.value) return null;
+  if (!result.value || !hasDiscriminator(result.value,getAssetReceiptDiscriminatorBytes(),196)) return null;
   return { address: address(key), data: getAssetReceiptDecoder().decode(bytes(result.value.data[0])) };
 }
 export async function getReceipts(): Promise<Receipt[]> {
   const result = await rpc<Array<{ pubkey: string; account: RpcAccount }>>("getProgramAccounts", [PROGRAM_ID, { encoding: "base64", commitment: "confirmed", filters: [{ dataSize: 196 }] }]);
-  return result.map(item => ({ address: address(item.pubkey), data: getAssetReceiptDecoder().decode(bytes(item.account.data[0])) }));
+  return result.filter(item=>hasDiscriminator(item.account,getAssetReceiptDiscriminatorBytes(),196)).map(item => ({ address: address(item.pubkey), data: getAssetReceiptDecoder().decode(bytes(item.account.data[0])) }));
 }
 export async function getRoles(wallet: string) {
   const [configPda] = await findConfigPda();
   const [issuerPda] = await findIssuerRecordPda({ issuer: address(wallet) });
   const [lenderPda] = await findLenderRecordPda({ lender: address(wallet) });
   const values = await Promise.all([configPda, issuerPda, lenderPda].map(a => rpc<{ value: RpcAccount | null }>("getAccountInfo", [a, { encoding: "base64" }])));
-  const config = values[0].value ? getProtocolConfigDecoder().decode(bytes(values[0].value.data[0])) : null;
-  const issuer = values[1].value ? getRoleRecordDecoder().decode(bytes(values[1].value.data[0])) : null;
-  const lender = values[2].value ? getRoleRecordDecoder().decode(bytes(values[2].value.data[0])) : null;
+  const config = values[0].value && hasDiscriminator(values[0].value,getProtocolConfigDiscriminatorBytes(),41) ? getProtocolConfigDecoder().decode(bytes(values[0].value.data[0])) : null;
+  const issuer = values[1].value && hasDiscriminator(values[1].value,getRoleRecordDiscriminatorBytes(),41) ? getRoleRecordDecoder().decode(bytes(values[1].value.data[0])) : null;
+  const lender = values[2].value && hasDiscriminator(values[2].value,getRoleRecordDiscriminatorBytes(),41) ? getRoleRecordDecoder().decode(bytes(values[2].value.data[0])) : null;
   return { administrator: config?.admin === wallet, issuer: issuer?.authority === wallet, lender: lender?.authority === wallet };
 }
 export type Activity = { signature: string; blockTime: number | null; err: unknown };

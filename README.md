@@ -18,13 +18,16 @@ Tethx prevents conflicting pledges against the same registered canonical receipt
 - Tests: `anchor/programs/tethx/src/tests.rs`
 - Rust toolchain requested by template: 1.96
 - Anchor dependency: 1.1.2; LiteSVM: 0.16.0; Solana SDK: 4.0.1
-- Installed frontend packages: Next.js 16.4.3, React 19.2.3, Solana Kit 6.10.0
+- Installed frontend packages: Next.js 16.4.6, React 19.2.3, Solana Kit 6.10.0
 - Verified in native WSL: `anchor build` succeeded; LiteSVM `cargo test --locked` passed 7 tests (six protocol tests plus Anchor's ID test)
 - [Synthetic devnet demonstration evidence](artifacts/devnet-demo-1795811045078.json): registration, pledge, rejected conflicts, release and redemption
+- [Fresh devnet demonstration evidence](artifacts/devnet-demo-1795814962216.json) and [browser-submitted transactions](artifacts/browser-live-transactions.json)
 
 ## Application
 
 Run `npm install` and `npm run dev`, then open `/dashboard`. Routes: `/dashboard`, `/assets`, `/assets/new`, `/assets/[id]`, `/commitments`, `/verify`, `/activity`, `/demo`, `/docs`. Public reads and verification need no wallet. `NEXT_PUBLIC_SOLANA_RPC_URL` may point to another **devnet** RPC endpoint; do not point it to mainnet.
+
+The `/` route temporarily redirects to `/dashboard`. It is reserved for the Phase 5 immersive marketing experience; the functional dashboard is not its design blueprint. See [design system](docs/design-system.md).
 
 Registration requires an on-chain authorized issuer. Pledge requires the receipt owner and authorized lender to sign one short-lived transaction. Release requires the active lender and matching sequence. Redemption requires the original issuer while the receipt is available. The UI checks roles and state for guidance; the Rust program enforces them. No seed phrase, private key, or administrator signing endpoint is present in the browser app.
 
@@ -32,7 +35,11 @@ The receipt hash is `SHA256("tethx:receipt:v1:" + trimmedIdentifier)`. The form 
 
 The demo replays genuine devnet signatures, including failed negative tests, and can read the final receipt's current state. A new live case needs funded and authorized wallets. The browser does not automate administrator setup or deliberate fee-incurring failures.
 
-The app specifies Satoshi headings and General Sans body/interface text. Licensed font files were not supplied, so a browser sans-serif fallback renders until the assets are added.
+The app self-hosts the user-supplied Satoshi and General Sans variable WOFF2 files through `next/font/local`. Their ITF Free Font License copies are in `docs/licenses/`. The fonts are loaded from the app itself, with no external font request.
+
+### Browser tests
+
+Run `npm run build` then `npm run test:browser`. Playwright uses installed Chrome and starts the app on `127.0.0.1:3001`; it checks all nine routes, public verification, replay, RPC failure, wallet connection and simulated co-sign edge cases. Desktop and mobile screenshots are saved in `artifacts/screenshots/`. The live test is opt-in because it spends devnet SOL and needs the local deployment authority to authorize disposable test roles. Run `node scripts/devnet-demo.mjs --browser-fixture` under WSL, then `npm run test:browser:live` on Windows. The fixture stores only **synthetic** test seeds in `/tmp/tethx-browser-fixture.json`; remove that file after the test. The browser never receives the private seeds: Playwright's Node process signs for its isolated test wallets. This is a test harness, not a production wallet extension.
 
 ## Build and test
 

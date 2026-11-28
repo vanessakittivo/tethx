@@ -47,6 +47,6 @@ The first attempt through the shared public RPC hit HTTP 429 and failed. Its tem
 
 ## Typed client and demo
 
-Codama's Windows CLI hit an ESM path bug, so the typed client was generated under native WSL from the rebuilt IDL and copied to `app/generated/tethx`. To reproduce, copy `package.json`, `package-lock.json`, `codama.json`, and `anchor/target/idl/tethx.json` into the same paths in a native WSL checkout, run `npm ci` and `npm run codama:js`, then copy `app/generated/tethx` back. The existing `app/generated/vault` remains until the starter UI is migrated in Phase 3.
+Codama's Windows CLI hit an ESM path bug, so the typed client was generated under native WSL from the rebuilt IDL and copied to `app/generated/tethx`. To reproduce, copy `package.json`, `package-lock.json`, `codama.json`, and `anchor/target/idl/tethx.json` into the same paths in a native WSL checkout, run `npm ci` and `npm run codama:js`, then copy `app/generated/tethx` back. The obsolete vault starter UI and generated client were removed in Phase 3.
 
 Run `node scripts/devnet-demo.mjs --check` for a read-only program check, then `node scripts/devnet-demo.mjs` from a checkout with installed Node dependencies and the built IDL. The script creates new ephemeral role identities and a unique **synthetic** receipt each run. It reads the configured local fee-payer keypair but never prints or saves private key material. Public transaction evidence is written to `artifacts/`.

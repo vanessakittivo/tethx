@@ -10,6 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint",
+    "test:browser": "playwright test",
+    "test:browser:live": "node scripts/run-live-browser-test.mjs",
     "setup": "npm run anchor-build && npm run codama:js",
     "start": "next start"
   },
@@ -33,7 +35,7 @@
     "@wallet-standard/app": "^1.1.0",
     "@wallet-standard/base": "^1.1.0",
     "@wallet-standard/features": "^1.1.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
@@ -44,16 +46,16 @@
   "devDependencies": {
     "@codama/nodes-from-anchor": "1.5.3",
     "@codama/renderers-js": "1.7.1",
+    "@playwright/test": "1.57.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "codama": "1.10.0",
     "eslint": "^9",
-    "eslint-config-next": "16.0.10",
+    "eslint-config-next": "16.4.6",
     "prettier": "^3.6.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
 }
-
